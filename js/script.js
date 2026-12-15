@@ -1,3 +1,6 @@
+const INVITATION_URL = "https://zulpratama21.github.io/anggun-deco/";
+const MUSIC_START_SECONDS = 0;
+
 const weddingConfig = {
   couple: {
     bride: { fullName:"DESWITA ANGGUN MAHARANI", nickname:"ANGGUN", father:"AGUS HERMAWAN", mother:"NINA HERLINA", birthOrder:1 },
@@ -7,10 +10,9 @@ const weddingConfig = {
   contact: { rsvpWhatsApp:"60176410838" },
   media: {
     gallery:["image/IMG_4201.JPEG","image/IMG_4216.JPEG","image/IMG_4220.JPEG","image/IMG_4221.JPEG","image/IMG_4229.JPEG","image/IMG_4258.JPEG","image/IMG_4263.JPEG","image/IMG_4269.JPEG","image/IMG_4350.JPEG","image/IMG_4377.JPEG","image/IMG_4439.JPEG","image/IMG_4452.JPEG"],
-    video:"",
-    audio:""
+    audio:"media/music.mp3"
   },
-  qr: { invitationUrl:"" },
+  qr: { invitationUrl:INVITATION_URL },
   hashtag:"#DECOtogetherwithANGGUNforever"
 };
 
@@ -19,7 +21,10 @@ const $$=(selector,scope=document)=>[...scope.querySelectorAll(selector)];
 
 function setGuestName(){
   const guest=new URLSearchParams(window.location.search).get("to")?.trim();
-  if(guest) $("#guestName").textContent=guest;
+  if(guest){
+    $("#guestName").textContent=guest;
+    $("#guestName").hidden=false;
+  }
 }
 
 function openInvitation(){
@@ -29,29 +34,40 @@ function openInvitation(){
   invitation.setAttribute("aria-hidden","false");
   document.body.style.overflow="";
   setTimeout(()=>$("#hero").scrollIntoView({behavior:"smooth"}),500);
-  if(weddingConfig.media.audio) setupMusic();
+  setupMusic();
 }
 
+let musicInitialized=false;
 function setupMusic(){
-  const control=$("#musicControl");
-  let audio=$("#backgroundMusic");
-  if(!audio){
-    audio=document.createElement("audio");
-    audio.id="backgroundMusic";
-    audio.src=weddingConfig.media.audio;
-    audio.loop=true;
-    audio.preload="metadata";
-    document.body.appendChild(audio);
-  }
+  if(musicInitialized)return;
+  musicInitialized=true;
+  const control=$("#musicControl"),audio=$("#backgroundMusic");
+  audio.src=weddingConfig.media.audio;
   control.hidden=false;
-  audio.play().then(()=>control.classList.add("is-playing")).catch(()=>control.classList.remove("is-playing"));
-  control.addEventListener("click",()=>{
-    if(audio.paused){
-      audio.play().then(()=>{control.classList.add("is-playing");control.textContent="Ⅱ";control.setAttribute("aria-label","Jeda musik")}).catch(()=>showToast("Musik belum dapat diputar"));
-    }else{
-      audio.pause();control.classList.remove("is-playing");control.textContent="♫";control.setAttribute("aria-label","Putar musik");
+  audio.playsInline=true;
+
+  function updateMusicControl(){
+    const playing=!audio.paused&&!audio.ended;
+    control.classList.toggle("is-playing",playing);
+    control.textContent=playing?"Ⅱ":"♫";
+    control.setAttribute("aria-label",playing?"Jeda musik":"Putar musik");
+  }
+
+  function playMusic(){
+    if(MUSIC_START_SECONDS>0){
+      const setStartTime=()=>{audio.currentTime=Math.min(MUSIC_START_SECONDS,audio.duration||MUSIC_START_SECONDS)};
+      if(audio.readyState>=1)setStartTime();
+      else audio.addEventListener("loadedmetadata",setStartTime,{once:true});
     }
-  });
+    const playback=audio.play();
+    if(playback)playback.then(updateMusicControl).catch(()=>{updateMusicControl();showToast("Musik tidak dapat diputar. Periksa file audio atau pengaturan browser.")});
+  }
+
+  audio.addEventListener("play",updateMusicControl);
+  audio.addEventListener("pause",updateMusicControl);
+  audio.addEventListener("error",()=>showToast("File musik tidak dapat dimuat."));
+  control.addEventListener("click",()=>audio.paused?playMusic():audio.pause());
+  playMusic();
 }
 
 function startCountdown(){
@@ -96,6 +112,48 @@ function setupCopyButtons(){
     const copied=await copyText(button.dataset.copy);
     showToast(copied?`${button.dataset.label} berhasil disalin`:"Gagal menyalin. Silakan coba lagi.");
   }));
+}
+
+function setupQRCode(){
+  const container=$("#qrCode"),status=$("#qrStatus"),downloadButton=$("#downloadQr");
+  if(typeof QRCode!=="function"){
+    status.textContent="QR Code tidak dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.";
+    return;
+  }
+  try{
+    new QRCode(container,{
+      text:weddingConfig.qr.invitationUrl,
+      width:200,
+      height:200,
+      colorDark:"#51464A",
+      colorLight:"#FFFFFF",
+      correctLevel:QRCode.CorrectLevel.M
+    });
+    const qrImage=container.querySelector("canvas, img");
+    if(!qrImage){
+      status.textContent="QR Code gagal dibuat. Silakan muat ulang halaman.";
+      return;
+    }
+    status.textContent="Pindai untuk membuka URL undangan resmi.";
+    downloadButton.hidden=false;
+    downloadButton.addEventListener("click",()=>{
+      const canvas=container.querySelector("canvas");
+      const image=container.querySelector("img");
+      const dataUrl=canvas?canvas.toDataURL("image/png"):image?.src;
+      if(!dataUrl){
+        status.textContent="QR Code belum siap diunduh.";
+        return;
+      }
+      const link=document.createElement("a");
+      link.href=dataUrl;
+      link.download="anggun-deco-undangan-qr.png";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    });
+  }catch(_){
+    status.textContent="QR Code gagal dibuat. Silakan muat ulang halaman.";
+  }
 }
 
 function setupGallery(){
@@ -181,6 +239,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   document.body.style.overflow="hidden";
   setGuestName();
   setupCopyButtons();
+  setupQRCode();
   setupGallery();
   setupRsvp();
   setupGuestbook();

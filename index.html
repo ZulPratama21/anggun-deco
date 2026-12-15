@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=DM+Sans:wght@400;500;600&amp;family=Italiana&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=responsive-20261216-2">
+  <link rel="stylesheet" href="css/style.css?v=enhancement-20261216">
 </head>
 <body>
   <header class="cover" id="cover" aria-label="Cover undangan">
@@ -28,7 +28,8 @@
       </div>
       <div class="cover__guest">
         <p>Kepada Yth.</p>
-        <strong id="guestName">Bapak/Ibu/Saudara/i</strong>
+        <strong id="guestSalutation">Bapak/Ibu/Saudara/i</strong>
+        <strong id="guestName" hidden></strong>
       </div>
       <button class="button button--primary" id="openInvitation" type="button">Buka Undangan</button>
     </div>
@@ -133,6 +134,17 @@
       </div>
     </section>
 
+    <section class="section photo-booth" aria-labelledby="photoBoothTitle">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Special Entertainment</p>
+        <h2 id="photoBoothTitle">Photo Booth</h2>
+      </div>
+      <div class="photo-booth__card reveal">
+        <img src="image/photobooth.png" alt="Ilustrasi photo booth" width="512" height="512" loading="lazy">
+        <p>Abadikan momen bahagia bersama Anggun &amp; Deco melalui Photo Booth yang tersedia di lokasi acara.</p>
+      </div>
+    </section>
+
     <section class="section story reveal" aria-labelledby="storyTitle">
       <div class="section-heading">
         <p class="eyebrow">Our Journey</p>
@@ -219,6 +231,19 @@
       <button class="button button--outline copy-button" type="button" data-copy="#DECOtogetherwithANGGUNforever" data-label="Hashtag">Salin Hashtag</button>
     </section>
 
+    <section class="section qr-section" aria-labelledby="qrTitle">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Bagikan Undangan</p>
+        <h2 id="qrTitle">QR Code Undangan</h2>
+        <p>Pindai kode ini untuk membuka undangan Anggun &amp; Deco.</p>
+      </div>
+      <div class="qr-card reveal">
+        <div id="qrCode" class="qr-card__code" aria-label="QR Code untuk undangan"></div>
+        <p id="qrStatus" class="qr-card__status" role="status" aria-live="polite">Menyiapkan QR Code...</p>
+        <button class="button button--outline" id="downloadQr" type="button" hidden>Unduh QR Code</button>
+      </div>
+    </section>
+
     <footer class="footer">
       <div class="footer__photo"><img src="image/IMG_4505.JPG.jpeg" alt="Penutup undangan Anggun" width="2774" height="4160" loading="lazy"></div>
       <div class="footer__content reveal">
@@ -230,6 +255,13 @@
     </footer>
   </main>
 
+  <div class="strawberry-decor" aria-hidden="true">
+    <img class="strawberry-decor__image strawberry-decor__image--float" src="image/strawberry-01.png" alt="" width="2048" height="2048">
+    <img class="strawberry-decor__image strawberry-decor__image--fall" src="image/strawberry-02.png" alt="" width="1732" height="1732">
+    <img class="strawberry-decor__image strawberry-decor__image--floral" src="image/strawberry-03.png" alt="" width="1000" height="1000">
+  </div>
+
+  <audio id="backgroundMusic" preload="none" loop playsinline></audio>
   <button class="music-control" id="musicControl" type="button" hidden aria-label="Putar musik">♫</button>
   <button class="to-top" id="toTop" type="button" aria-label="Kembali ke atas">↑</button>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -241,6 +273,7 @@
     <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Foto berikutnya">›</button>
   </div>
 
-  <script src="js/script.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/script.js?v=enhancement-20261216-2"></script>
 </body>
 </html>
